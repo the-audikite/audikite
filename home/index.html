@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Audikite - Home</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+
+ <!-- ACCESS GUARD: Block direct /home entry if no account cache exists -->
+  <script>
+    if (!localStorage.getItem("audikite_name")) {
+      window.location.replace("/");
+    }
+  </script> 
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #070711;
+      --highlight: #00E5FF;
+      --text-main: #f7f7ff;
+      --text-muted: rgba(247, 247, 255, 0.45);
+      --glass-border: rgba(247, 247, 255, 0.1);
+      --glass-bg: rgba(247, 247, 255, 0.025);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ------------------------
+       1. BACKGROUND & NOISE
+    ------------------------ */
+    .cosmic-bg {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-dark);
+      z-index: -2;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.25;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    /* ------------------------
+       2. SHIMMERING REDIRECT LOADER
+    ------------------------ */
+    #redirect-loader {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-dark);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #redirect-loader.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .shimmer-text {
+      background: linear-gradient(90deg, var(--text-main) 0%, var(--highlight) 50%, var(--text-main) 100%);
+      background-size: 200% auto;
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: shimmerTextAnim 2.4s linear infinite;
+    }
+
+    .loader-title {
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: -0.3px;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    @media (min-width: 768px) {
+      .loader-title {
+        font-size: 32px;
+      }
+    }
+
+    @keyframes shimmerTextAnim {
+      to { background-position: 200% center; }
+    }
+
+    /* ------------------------
+       3. APP SHELL (BLURS WHEN MENU OPENS)
+    ------------------------ */
+    #app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: filter 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: filter;
+    }
+
+    body.menu-open #app-shell {
+      filter: blur(12px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ------------------------
+       4. TOP BAR (MENU LEFT, HOME RIGHT)
+    ------------------------ */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+    }
+
+    @media (min-width: 768px) {
+      .top-bar {
+        height: 92px;
+        padding: 0 36px;
+      }
+    }
+
+    /* Left: Three-lines menu button (uniform 2px height, 0.7 opacity) */
+    .menu-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 12px;
+      opacity: 0.7;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      flex-shrink: 0;
+      background-color: var(--text-main);
+      border-radius: 2px;
+    }
+
+    .menu-btn:hover {
+      opacity: 1;
+    }
+
+    /* Right: Universal Hollow Home Button (opacity: 0.4) */
+    .universal-home-btn {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      opacity: 0.4;
+      text-decoration: none;
+      border-radius: 12px;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+
+    .universal-home-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .universal-home-btn:hover {
+      opacity: 0.8;
+    }
+
+    .universal-home-btn:active,
+    .menu-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* ------------------------
+       5. SIDE PANEL (EMPTY DUMMY)
+    ------------------------ */
+    .panel-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 7, 17, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.35s ease;
+    }
+
+    body.menu-open .panel-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: rgba(12, 12, 24, 0.92);
+      border-right: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 100;
+      transform: translateX(-100%);
+      transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.menu-open .side-panel {
+      transform: translateX(0);
+    }
+
+    .side-panel-header {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .close-panel-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      transition: color 0.25s ease;
+    }
+
+    .close-panel-btn:hover {
+      color: var(--text-main);
+    }
+
+    /* ------------------------
+       6. MAIN CONTENT & WEEKLY STATS
+    ------------------------ */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 104px 20px 60px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      main {
+        padding: 128px 32px 80px;
+      }
+    }
+
+    .stats-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 20px;
+      padding: 0 4px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-header {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+      }
+    }
+
+    .greeting-name {
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.3px;
+      color: var(--text-main);
+    }
+
+    .daily-status-msg {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    @media (min-width: 768px) {
+      .greeting-name {
+        font-size: 26px;
+      }
+      .daily-status-msg {
+        font-size: 15px;
+        text-align: right;
+      }
+    }
+
+    /* Weekly Consistency Card */
+    .week-card {
+      position: relative;
+      width: 100%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 24px 0;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    @media (min-width: 768px) {
+      .week-card {
+        padding: 32px 36px;
+        border-radius: 26px;
+      }
+    }
+
+    .week-scroll-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Mobile: Scrollable row showing 3 full days + 4th day halfway */
+    .week-row {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .week-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-col {
+      flex: 0 0 calc(100% / 3.5);
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Mobile-only right-edge vignette + soft blur over the 4th day */
+    .scroll-fade-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 64px;
+      pointer-events: none;
+      z-index: 5;
+      background: linear-gradient(
+        90deg,
+        rgba(7, 7, 17, 0) 0%,
+        rgba(7, 7, 17, 0.55) 55%,
+        rgba(7, 7, 17, 0.92) 100%
+      );
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
+      transition: opacity 0.3s ease;
+    }
+
+    .scroll-fade-right.hidden {
+      opacity: 0;
+    }
+
+    /* Desktop: Static 7-column grid, no scroll or vignette */
+    @media (min-width: 768px) {
+      .week-row {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 18px;
+        overflow-x: visible;
+        padding: 0;
+      }
+
+      .day-col {
+        flex: none;
+        gap: 14px;
+      }
+
+      .scroll-fade-right {
+        display: none;
+      }
+    }
+
+    .day-label {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      transition: color 0.3s ease;
+    }
+
+    .day-col.is-today .day-label {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    @media (min-width: 768px) {
+      .day-label {
+        font-size: 14px;
+      }
+    }
+
+    /* Hollow Circle with Bottom-to-Top Fill */
+    .progress-circle {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(247, 247, 255, 0.22);
+      background: transparent;
+      overflow: hidden;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    @media (min-width: 768px) {
+      .progress-circle {
+        width: 52px;
+        height: 52px;
+        border-width: 1.75px;
+      }
+    }
+
+    .day-col.is-today .progress-circle {
+      border-color: rgba(0, 229, 255, 0.55);
+    }
+
+    .day-col.is-complete .progress-circle {
+      border-color: var(--highlight);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+    }
+
+    .circle-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(180deg, var(--highlight) 0%, rgba(0, 229, 255, 0.72) 100%);
+      transition: height 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Empty workspace below week row (reserved for future sections) */
+    .workspace-empty {
+      flex: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="cosmic-bg"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- SHIMMERING REDIRECT LOADER -->
+  <div id="redirect-loader" aria-hidden="true">
+    <p class="loader-title shimmer-text">Redirecting to Home...</p>
+  </div>
+
+  <!-- SIDE PANEL BACKDROP & DRAWER -->
+  <div class="panel-backdrop" id="panel-backdrop"></div>
+  <aside class="side-panel" id="side-panel" aria-hidden="true">
+    <div class="side-panel-header">
+      <button class="close-panel-btn" id="close-panel-btn" aria-label="Close menu">&times;</button>
+    </div>
+    <!-- Empty side panel for now -->
+  </aside>
+
+  <!-- MAIN HOME SHELL (Blurs when side panel is open) -->
+  <div id="app-shell">
+    <header class="top-bar">
+      <!-- Left: 3-lines menu trigger -->
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <!-- Right: Universal Hollow Home Button -->
+      <a href="/home" class="universal-home-btn" id="universal-home-btn" aria-label="Audikite Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path>
+        </svg>
+      </a>
+    </header>
+
+    <main>
+      <div class="stats-header">
+        <div class="greeting-name" id="user-greeting"></div>
+        <div class="daily-status-msg" id="daily-status-msg"></div>
+      </div>
+
+      <section class="week-card" aria-label="Weekly consistency">
+        <div class="week-scroll-wrapper">
+          <div class="week-row" id="week-row"></div>
+          <div class="scroll-fade-right" id="scroll-fade-right"></div>
+        </div>
+      </section>
+
+      <!-- Reserved empty space below the week row -->
+      <div class="workspace-empty"></div>
+    </main>
+  </div>
+
+  <script>
+    // --- CONFIG ---
+    const DAILY_GOAL = 20; // 20 questions = 100% (2 questions = 10%)
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    // --- 21 DAILY STATUS MESSAGES (7 PER STATE, ALL <= 75 CHARS) ---
+    const STATUS_MESSAGES = {
+      notStarted: [
+        "Today's ear-training goal is still waiting for you.",
+        "Your daily goal hasn't started yet—ready to tune in?",
+        "Zero questions done so far. Time to wake up your ears.",
+        "Today's 20-question goal is still untouched.",
+        "Fresh day, blank slate—your daily goal awaits.",
+        "No tests logged yet today. Jump in whenever you're ready.",
+        "Your daily streak is waiting on its first note today."
+      ],
+      inProgress: [
+        "You're partway there—take a few more tests to finish today.",
+        "Good momentum! A few more questions will seal today's goal.",
+        "Almost at the finish line—knock out a few more tests.",
+        "Nice start! Keep going with a few more questions.",
+        "You've got the rhythm—just a few more tests to lock it in.",
+        "Halfway energy! Push through a few more to finish today.",
+        "Your ears are warmed up—take a few more tests to complete today."
+      ],
+      completed: [
+        "Today's streak is locked in. Well played!",
+        "You crushed today's goal—your ears put in the work.",
+        "Daily goal complete! That streak is looking sharp.",
+        "Brilliant session—you nailed today's full streak.",
+        "All done for today! Way to keep the streak alive.",
+        "Today's target is officially yours. Stellar focus!",
+        "Streak secured for today—hats off to your consistency."
+      ]
+    };
+
+    // Pick a fresh random message index on every page refresh (never repeats back-to-back)
+    function pickRefreshMessageIndex() {
+      const lastIdx = Number(sessionStorage.getItem("audikite_last_msg_idx"));
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * 7);
+      } while (idx === lastIdx);
+      sessionStorage.setItem("audikite_last_msg_idx", String(idx));
+      return idx;
+    }
+
+    const sessionMsgIndex = pickRefreshMessageIndex();
+
+    function getStatusMessage(todayCount) {
+      if (todayCount <= 0) return STATUS_MESSAGES.notStarted[sessionMsgIndex];
+      if (todayCount < DAILY_GOAL) return STATUS_MESSAGES.inProgress[sessionMsgIndex];
+      return STATUS_MESSAGES.completed[sessionMsgIndex];
+    }
+
+    // --- LOCAL DEVICE DATE HELPERS ---
+    function formatLocalDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDateKey(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getTodayMidnight() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    // --- STORAGE HELPERS ---
+    function getStartDateKey() {
+      let startKey = localStorage.getItem("audikite_start_date");
+      if (!startKey) {
+        startKey = formatLocalDateKey(getTodayMidnight());
+        localStorage.setItem("audikite_start_date", startKey);
+      }
+      return startKey;
+    }
+
+    function getDailyProgressMap() {
+      try {
+        return JSON.parse(localStorage.getItem("audikite_daily_progress") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    // --- RENDER WEEKLY CONSISTENCY ROW ---
+    function renderWeeklyStats() {
+      const userName = localStorage.getItem("audikite_name");
+      if (!userName) {
+        window.location.replace("/");
+        return;
+      }
+      document.getElementById("user-greeting").textContent = userName;
+
+      const today = getTodayMidnight();
+      const todayKey = formatLocalDateKey(today);
+      const startDate = parseLocalDateKey(getStartDateKey());
+
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const diffDays = Math.max(0, Math.round((today - startDate) / msPerDay));
+      const weekIndex = Math.floor(diffDays / 7);
+
+      const weekStart = new Date(startDate);
+      weekStart.setDate(startDate.getDate() + weekIndex * 7);
+
+      const progressMap = getDailyProgressMap();
+      const todayCount = Number(progressMap[todayKey] || 0);
+      document.getElementById("daily-status-msg").textContent = getStatusMessage(todayCount);
+
+      const weekRow = document.getElementById("week-row");
+      weekRow.innerHTML = "";
+
+      for (let i = 0; i < 7; i++) {
+        const dayDate = new Date(weekStart);
+        dayDate.setDate(weekStart.getDate() + i);
+
+        const dateKey = formatLocalDateKey(dayDate);
+        const dayLabel = DAY_NAMES[dayDate.getDay()];
+        const count = Number(progressMap[dateKey] || 0);
+        const percent = Math.min(100, (count / DAILY_GOAL) * 100);
+
+        const col = document.createElement("div");
+        col.className = "day-col";
+        if (dateKey === todayKey) col.classList.add("is-today");
+        if (percent >= 100) col.classList.add("is-complete");
+
+        col.innerHTML = `
+          <span class="day-label">${dayLabel}</span>
+          <div class="progress-circle" title="${dayLabel} (${dateKey}): ${count}/${DAILY_GOAL}">
+            <div class="circle-fill" style="height: ${percent}%;"></div>
+          </div>
+        `;
+
+        weekRow.appendChild(col);
+      }
+
+      updateScrollFade();
+    }
+
+    // Hide the right-edge vignette once the user scrolls to the end of the 7 days
+    const weekRowEl = document.getElementById("week-row");
+    const scrollFadeRight = document.getElementById("scroll-fade-right");
+
+    function updateScrollFade() {
+      if (!weekRowEl || !scrollFadeRight) return;
+      const atEnd = weekRowEl.scrollLeft + weekRowEl.clientWidth >= weekRowEl.scrollWidth - 4;
+      scrollFadeRight.classList.toggle("hidden", atEnd);
+    }
+
+    weekRowEl.addEventListener("scroll", updateScrollFade, { passive: true });
+    window.addEventListener("resize", updateScrollFade);
+
+    // Global helper any future training page can call to log completed questions
+    window.audikiteAddQuestions = function (count = 1) {
+      const todayKey = formatLocalDateKey(getTodayMidnight());
+      const progressMap = getDailyProgressMap();
+      progressMap[todayKey] = Number(progressMap[todayKey] || 0) + count;
+      localStorage.setItem("audikite_daily_progress", JSON.stringify(progressMap));
+      renderWeeklyStats();
+    };
+
+    // --- UNIVERSAL HOME BUTTON SHIMMER REDIRECT ---
+    const homeBtn = document.getElementById("universal-home-btn");
+    const redirectLoader = document.getElementById("redirect-loader");
+
+    homeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      redirectLoader.classList.add("active");
+      redirectLoader.setAttribute("aria-hidden", "false");
+      setTimeout(() => {
+        window.location.href = "/home";
+      }, 900);
+    });
+
+    // --- SIDE PANEL TOGGLE (BLUR / UNBLUR) ---
+    const menuBtn = document.getElementById("menu-btn");
+    const closePanelBtn = document.getElementById("close-panel-btn");
+    const backdrop = document.getElementById("panel-backdrop");
+    const sidePanel = document.getElementById("side-panel");
+
+    function openMenu() {
+      document.body.classList.add("menu-open");
+      sidePanel.setAttribute("aria-hidden", "false");
+    }
+
+    function closeMenu() {
+      document.body.classList.remove("menu-open");
+      sidePanel.setAttribute("aria-hidden", "true");
+    }
+
+    menuBtn.addEventListener("click", openMenu);
+    closePanelBtn.addEventListener("click", closeMenu);
+    backdrop.addEventListener("click", closeMenu);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
+
+    // Init
+    renderWeeklyStats();
+  </script>
+
+</body>
+</html>
