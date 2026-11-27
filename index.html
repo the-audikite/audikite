@@ -240,16 +240,12 @@
       content: '';
       position: absolute;
       top: -50%; left: -50%; width: 200%; height: 200%;
-      background: linear-gradient(45deg, transparent 40%, rgba(20, 231, 250, 0.15) 50%, transparent 60%);
+      background: linear-gradient(45deg, transparent 40%, rgba(0, 229, 255, 0.15) 50%, transparent 60%);
       pointer-events: none;
-      opacity: 0; /* Hidden by default */
+      opacity: 0;
       transition: opacity 0.3s ease;
     }
-    
-    .btn-primary:hover::before {
-       opacity: 1; /* Shows only on hover */
-       animation: shimmerBtn 2s infinite linear;
-    }
+
     @keyframes shimmerBtn {
       0% { transform: translateX(-50%) translateY(-50%) rotate(45deg); }
       100% { transform: translateX(50%) translateY(50%) rotate(45deg); }
@@ -370,21 +366,15 @@
       position: relative;
       overflow: hidden;
     }
-    
-    /* Hover shimmer for levels */
+
     .btn-level::before {
       content: '';
       position: absolute;
       top: -50%; left: -50%; width: 200%; height: 200%;
-      background: linear-gradient(45deg, transparent 40%, rgba(20, 231, 250, 0.05) 50%, transparent 60%);
+      background: linear-gradient(45deg, transparent 40%, rgba(0, 229, 255, 0.08) 50%, transparent 60%);
       pointer-events: none;
-      opacity: 0; 
+      opacity: 0;
       transition: opacity 0.3s ease;
-    }
-
-    .btn-level:hover::before {
-      opacity: 1;
-      animation: shimmerBtn 2s infinite linear;
     }
 
     .btn-level strong {
@@ -419,6 +409,69 @@
 
     .btn-level:hover strong {
       color: var(--highlight);
+    }
+
+    /* ------------------------
+       6. DESKTOP VS MOBILE SHIMMER
+    ------------------------ */
+    @media (min-width: 768px) and (hover: hover) {
+      .btn-primary:hover::before,
+      .btn-level:hover::before {
+        opacity: 1;
+        animation: shimmerBtn 2s infinite linear;
+      }
+    }
+
+    @media (max-width: 767px) {
+      /* Single-button pages (Step 1 & 2): 2s sweep + 5s gap = 7s cycle */
+      .step-container.fade-in .btn-primary::before {
+        background: linear-gradient(45deg, transparent 40%, rgba(0, 229, 255, 0.18) 50%, transparent 60%);
+        animation: mobileShimmerRepeat 7s linear 0.6s infinite both;
+      }
+
+      /* Multi-button page (Step 3): one-time synced 2s sweep, never repeats */
+      .step-container.fade-in .btn-level::before {
+        background: linear-gradient(45deg, transparent 40%, rgba(0, 229, 255, 0.12) 50%, transparent 60%);
+        animation: mobileShimmerOnce 2s linear 0.6s 1 both;
+      }
+    }
+
+    @keyframes mobileShimmerRepeat {
+      0% {
+        transform: translateX(-50%) translateY(-50%) rotate(45deg);
+        opacity: 0;
+      }
+      3% {
+        opacity: 1;
+      }
+      25% {
+        opacity: 1;
+      }
+      28.57% {
+        transform: translateX(50%) translateY(50%) rotate(45deg);
+        opacity: 0;
+      }
+      100% {
+        transform: translateX(50%) translateY(50%) rotate(45deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes mobileShimmerOnce {
+      0% {
+        transform: translateX(-50%) translateY(-50%) rotate(45deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(50%) translateY(50%) rotate(45deg);
+        opacity: 0;
+      }
     }
 
   </style>
@@ -516,16 +569,58 @@
       }, 3000); // 3 seconds of logo
     });
 
-    // Input Enter Key Logic
-      const nameInput = document.getElementById("user-name-input");
-      if(nameInput) {
-         nameInput.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-               event.preventDefault();
-               saveNameAndGoToStep3();
-            }
-         });
-      }
+    // --- RANDOM PLACEHOLDER GENERATOR ---
+    const aliasWordsA = [
+      "Cosmic", "Velvet", "Midnight", "Echo", "Sonic", "Electric", "Golden",
+      "Crystal", "Lunar", "Silent", "Silver", "Neon", "Harmonic", "Mystic",
+      "Rhythm", "Tempo", "Solar", "Vivid", "Aether", "Crisp"
+    ];
+    const aliasWordsB = [
+      "Maestro", "Pianist", "Guitarist", "Synth", "Drummer", "Violinist",
+      "Bassist", "Composer", "Vocalist", "Chord", "Melody", "Virtuoso",
+      "Flutist", "Cellist", "Beatmaker", "Cadence", "Acoustic", "Aria", "Fret"
+    ];
+
+    function generateRandomAlias() {
+      const lastAlias = sessionStorage.getItem('audikite_last_placeholder');
+      let alias = "";
+
+      do {
+        const w1 = aliasWordsA[Math.floor(Math.random() * aliasWordsA.length)];
+        const w2 = aliasWordsB[Math.floor(Math.random() * aliasWordsB.length)];
+        const sep = Math.random() < 0.5 ? "_" : ".";
+        const num = Math.random() < 0.5 ? Math.floor(10 + Math.random() * 90) : "";
+        alias = `${w1}${sep}${w2}${num}`;
+      } while (alias === lastAlias);
+
+      sessionStorage.setItem('audikite_last_placeholder', alias);
+      return alias;
+    }
+
+    const generatedAlias = generateRandomAlias();
+
+    // --- INPUT SANITIZER + ENTER KEY LOGIC ---
+    const nameInput = document.getElementById("user-name-input");
+    if (nameInput) {
+      nameInput.placeholder = `e.g. ${generatedAlias}`;
+
+      // Live filter: strictly erases emojis, spaces, special chars, and leading _ or .
+      nameInput.addEventListener("input", function() {
+        const cleaned = this.value
+          .replace(/[^a-zA-Z0-9_.]/g, "")
+          .replace(/^[_.]+/, "");
+        if (this.value !== cleaned) {
+          this.value = cleaned;
+        }
+      });
+
+      nameInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          saveNameAndGoToStep3();
+        }
+      });
+    }
 
     function initializeFlow() {
       const greetingTitle = document.getElementById('greeting-title');
@@ -585,10 +680,13 @@
       });
     }
 
-    // --- DATA SAVING ---
-    function saveNameAndGoToStep3() {
-      const inputVal = document.getElementById('user-name-input').value.trim();
-      userName = inputVal !== "" ? inputVal : "Maestro";
+   function saveNameAndGoToStep3() {
+      const rawVal = document.getElementById('user-name-input').value;
+      const cleanVal = rawVal
+        .replace(/[^a-zA-Z0-9_.]/g, "")
+        .replace(/^[_.]+|[_.]+$/g, ""); // ensures _ and . only stay in the middle
+
+      userName = cleanVal !== "" ? cleanVal : generatedAlias;
       localStorage.setItem('audikite_name', userName);
       goToStep('step-3');
     }
