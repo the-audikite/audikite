@@ -36,6 +36,9 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     /* ------------------------
@@ -113,10 +116,72 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0; 
+      opacity: 0;
       transition: opacity 2s ease;
-      padding: 40px 20px;
+      padding: 84px 20px 48px;
     }
+
+    @media (min-width: 768px) {
+      #onboarding-core {
+        padding: 96px 20px 48px;
+      }
+    }
+
+    /* Top-left Back Button (aligned with /home menu icon) */
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, color 0.3s ease, transform 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .back-btn {
+        top: 24px;
+        left: 36px;
+      }
+    }
+
+    .back-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-btn.visible {
+      opacity: 0.6;
+      pointer-events: auto;
+    }
+
+    /* Desktop-only hover color change */
+    @media (min-width: 768px) and (hover: hover) {
+      .back-btn.visible:hover {
+        color: var(--highlight);
+        opacity: 1;
+      }
+    }
+
+    .back-btn.visible:active {
+      transform: scale(0.94);
+    }
+
 
     .step-container {
       width: 100%;
@@ -251,6 +316,22 @@
       100% { transform: translateX(50%) translateY(50%) rotate(45deg); }
     }
 
+    .shimmer-emoji {
+      display: inline-block;
+      color: initial;
+      -webkit-text-fill-color: initial;
+      animation: emojiGlowSync 4s ease-in-out infinite;
+    }
+
+    @keyframes emojiGlowSync {
+      0%, 100% {
+        filter: drop-shadow(0 0 0px rgba(0, 229, 255, 0)) brightness(1);
+      }
+      50% {
+        filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.55)) brightness(1.15);
+      }
+    }
+
     .btn-primary:hover {
       border-color: rgba(20, 231, 250, 0.5);
       box-shadow: 0 0 30px rgba(20, 231, 250, 0.1);
@@ -280,6 +361,96 @@
 
     .btn-ghost:hover {
       color: var(--text-main);
+    }
+
+    /* Guest Bypass Row + Info Tooltip */
+    .guest-bypass-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 14px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .guest-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .guest-row .btn-ghost {
+      padding: 8px 6px 8px 12px;
+    }
+
+    .info-icon-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    .info-icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .info-icon-btn:hover,
+    .info-icon-btn.active {
+      color: var(--highlight);
+    }
+
+    .info-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .guest-info-box {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-6px);
+      background: rgba(247, 247, 255, 0.03);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 0 18px;
+      margin-top: 0;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.55;
+      color: rgba(247, 247, 255, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      transition:
+        max-height 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+        padding 0.45s ease,
+        margin-top 0.45s ease,
+        border-color 0.45s ease;
+    }
+
+    .guest-info-box.open {
+      max-height: 160px;
+      opacity: 1;
+      transform: translateY(0);
+      padding: 14px 18px;
+      margin-top: 10px;
+      border-color: var(--glass-border);
+      pointer-events: auto;
     }
 
     /* Input Field */
@@ -489,13 +660,18 @@
   <div class="cosmic-bg"></div>
   <div class="noise-overlay"></div>
 
+  <button type="button" id="back-btn" class="back-btn" aria-label="Go back" onclick="goBackStep()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6"></path>
+    </svg>
+  </button>
+
   <!-- 2. ONBOARDING CORE -->
   <div id="onboarding-core">
 
     <!-- STEP 1: New or Returning -->
     <div class="step-container" id="step-1">
-      <h1 id="greeting-title" class="shimmer-text">Hi New Maestro!</h1>
-      <p class="subtitle" id="greeting-subtitle">Looks like you are new here?</p>
+      <h1 id="greeting-title"><span class="shimmer-text">Hi New Maestro!</span> <span class="shimmer-emoji">🤩</span></h1>      <p class="subtitle" id="greeting-subtitle">Looks like you are new here?</p>
       
       <button class="btn-primary" onclick="goToStep('step-2')">Yes, I am new to Audikite</button>
       <button class="btn-ghost" onclick="mockGoHome()">No, I am already been on Audikite</button>
@@ -503,7 +679,7 @@
 
     <!-- STEP 2: The Name -->
     <div class="step-container" id="step-2">
-      <h1 class="shimmer-text">How can we call you?</h1>
+      <h1 class="shimmer-text">How can we call you? 🤔</h1>
       <p class="subtitle">Enter a name, nickname, or cool alias.</p>
       
       <input type="text" id="user-name-input" class="modern-input" placeholder="e.g. New_way_guitarist" autocomplete="off"> <br>
@@ -511,6 +687,22 @@
       <br> 
       <br>
       <button class="btn-primary" style="margin-bottom:0;" onclick="saveNameAndGoToStep3()">Next</button>
+      <div class="guest-bypass-wrap">
+        <div class="guest-row">
+          <button type="button" class="btn-ghost" onclick="bypassWithoutAccount()">Continue without an account</button>
+          <button type="button" class="info-icon-btn" id="guest-info-btn" aria-label="Why create an account?" aria-expanded="false" onclick="toggleGuestInfo()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <path d="M9.75 9.25a2.35 2.35 0 0 1 4.45 1c0 1.4-2.2 1.85-2.2 3.1"></path>
+              <circle cx="12" cy="16.75" r="0.85" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div class="guest-info-box" id="guest-info-box" aria-hidden="true">
+          You can explore freely without an account, though your progress won't be saved. An account tracks your ear-training growth and tailors tests around areas you can sharpen.
+        </div>
+      </div>
     </div>
 
     <!-- STEP 3: The 5 Levels -->
@@ -520,23 +712,23 @@
       
       <div class="level-list">
         <button class="btn-level" onclick="saveLevelAndFinish('New Learner')">
-          <strong>New Learner</strong>
+          <strong>New Learner 🤓</strong>
           <span>I am very new to music, curious to learn.</span>
         </button>
         <button class="btn-level" onclick="saveLevelAndFinish('Pure Beginner')">
-          <strong>Pure Beginner</strong>
+          <strong>Pure Beginner 🎶 </strong>
           <span>I know some notes and chords.</span>
         </button>
         <button class="btn-level" onclick="saveLevelAndFinish('Hobbyist')">
-          <strong>Hobbyist</strong>
+          <strong>Hobbyist 🎧 </strong>
           <span>I know many scales and chords, but not all.</span>
         </button>
         <button class="btn-level" onclick="saveLevelAndFinish('Player')">
-          <strong>Player</strong>
+          <strong>Player 👩🏼‍🎤 </strong>
           <span>I am an intermediate learner who knows music quite well.</span>
         </button>
         <button class="btn-level" onclick="saveLevelAndFinish('Professional')">
-          <strong>Professional</strong>
+          <strong>Professional 😎</strong>
           <span>I have deep theoretical and practical mastery.</span>
         </button>
       </div>
@@ -545,7 +737,7 @@
     <!-- STEP 4: Mock Transition -->
     <div class="step-container" id="step-4">
       <h1 class="shimmer-text">Welcome to Audikite</h1>
-      <p class="subtitle">Preparing Tools to Train Your Ears...</p>
+      <p class="subtitle">Preparing Tools to "Train Your Ears"...</p>
     </div>
 
   </div>
@@ -573,7 +765,8 @@
     const aliasWordsA = [
       "Cosmic", "Velvet", "Midnight", "Echo", "Sonic", "Electric", "Golden",
       "Crystal", "Lunar", "Silent", "Silver", "Neon", "Harmonic", "Mystic",
-      "Rhythm", "Tempo", "Solar", "Vivid", "Aether", "Crisp"
+      "Rhythm", "Tempo", "Solar", "Vivid", "Aether", "Crisp", "Aura", "Magnetic", "Philosophically",
+      "Future", "The Most Celebrated", "AnythingYourName"
     ];
     const aliasWordsB = [
       "Maestro", "Pianist", "Guitarist", "Synth", "Drummer", "Violinist",
@@ -588,9 +781,7 @@
       do {
         const w1 = aliasWordsA[Math.floor(Math.random() * aliasWordsA.length)];
         const w2 = aliasWordsB[Math.floor(Math.random() * aliasWordsB.length)];
-        const sep = Math.random() < 0.5 ? "_" : ".";
-        const num = Math.random() < 0.5 ? Math.floor(10 + Math.random() * 90) : "";
-        alias = `${w1}${sep}${w2}${num}`;
+        alias = `${w1} ${w2}`;
       } while (alias === lastAlias);
 
       sessionStorage.setItem('audikite_last_placeholder', alias);
@@ -604,11 +795,12 @@
     if (nameInput) {
       nameInput.placeholder = `e.g. ${generatedAlias}`;
 
-      // Live filter: strictly erases emojis, spaces, special chars, and leading _ or .
+      // Live filter: strictly letters and single spaces (erases numbers, symbols, emojis)
       nameInput.addEventListener("input", function() {
         const cleaned = this.value
-          .replace(/[^a-zA-Z0-9_.]/g, "")
-          .replace(/^[_.]+/, "");
+          .replace(/[^a-zA-Z ]/g, "")
+          .replace(/^\s+/, "")
+          .replace(/\s{2,}/g, " ");
         if (this.value !== cleaned) {
           this.value = cleaned;
         }
@@ -622,18 +814,35 @@
       });
     }
 
+    let currentStep = 'step-1';
+    let stepTransitionTimer = null;
+    let historyDepth = 0;
+
+    const prevStepMap = {
+      'step-2': 'step-1',
+      'step-3': 'step-2'
+    };
+
+    function updateBackButton(stepId) {
+      const backBtn = document.getElementById('back-btn');
+      if (!backBtn) return;
+      const canGoBack = Boolean(prevStepMap[stepId]);
+      backBtn.classList.toggle('visible', canGoBack);
+      backBtn.setAttribute('aria-hidden', String(!canGoBack));
+    }
+
     function initializeFlow() {
       const greetingTitle = document.getElementById('greeting-title');
       const greetingSubtitle = document.getElementById('greeting-subtitle');
 
       if (!userName) {
         // Brand new user
-        greetingTitle.innerText = "Hi New Maestro!";
+        greetingTitle.innerHTML = '<span class="shimmer-text">Hi New Maestro!</span> <span class="shimmer-emoji">🤩</span>';
         greetingSubtitle.innerText = "Looks like you are new here?";
         fadeInStep('step-1');
       } else {
         // Returning User
-        greetingTitle.innerText = `Hi ${userName}.`;
+        greetingTitle.innerHTML = `<span class="shimmer-text">Hi ${userName}.</span>`;
         greetingSubtitle.innerText = "Welcome back to the studio.";
         fadeInStep('step-1');
         
@@ -646,15 +855,20 @@
            location.reload();
         };
       }
+
+      currentStep = 'step-1';
+      updateBackButton('step-1');
+      history.replaceState({ step: 'step-1' }, '');
     }
 
     function fadeInStep(stepId) {
       const step = document.getElementById(stepId);
+      if (!step) return;
       step.classList.add('active-step');
       
       // Auto-focus input if we are on step 2
-      if(stepId === 'step-2') {
-         setTimeout(()=> {
+      if (stepId === 'step-2') {
+         setTimeout(() => {
             document.getElementById('user-name-input').focus();
          }, 800);
       }
@@ -667,27 +881,71 @@
       });
     }
 
-    function goToStep(nextStepId) {
+    function goToStep(nextStepId, fromHistory = false) {
+      if (nextStepId === currentStep) return;
+
+      if (!fromHistory) {
+        if (nextStepId === 'step-4') {
+          history.replaceState({ step: nextStepId }, '');
+        } else {
+          history.pushState({ step: nextStepId }, '');
+          historyDepth++;
+        }
+      }
+
+      currentStep = nextStepId;
+      updateBackButton(nextStepId);
+
+      if (stepTransitionTimer) {
+        clearTimeout(stepTransitionTimer);
+      }
+
       const activeSteps = document.querySelectorAll('.active-step');
-      
-      activeSteps.forEach(step => {
-        step.classList.remove('fade-in');
-        // Wait for fade out, then hide and show next
-        setTimeout(() => {
-          step.classList.remove('active-step');
-          fadeInStep(nextStepId);
-        }, 800); // Matches the 0.8s CSS transition
-      });
+      if (activeSteps.length === 0) {
+        fadeInStep(nextStepId);
+        return;
+      }
+
+      activeSteps.forEach(step => step.classList.remove('fade-in'));
+
+      // Wait for 0.8s fade out, then hide and fade in the target step
+      stepTransitionTimer = setTimeout(() => {
+        activeSteps.forEach(step => step.classList.remove('active-step'));
+        fadeInStep(nextStepId);
+        stepTransitionTimer = null;
+      }, 800);
     }
+
+    function goBackStep() {
+      const prevStep = prevStepMap[currentStep];
+      if (!prevStep) return;
+
+      if (historyDepth > 0) {
+        history.back();
+      } else {
+        goToStep(prevStep, true);
+      }
+    }
+
+    // Sync browser back/forward button & mobile swipe-back with fade transitions
+    window.addEventListener('popstate', (event) => {
+      if (historyDepth > 0) historyDepth--;
+      const targetStep = (event.state && event.state.step) || prevStepMap[currentStep];
+      if (targetStep && targetStep !== currentStep) {
+        goToStep(targetStep, true);
+      }
+    });
 
    function saveNameAndGoToStep3() {
       const rawVal = document.getElementById('user-name-input').value;
       const cleanVal = rawVal
-        .replace(/[^a-zA-Z0-9_.]/g, "")
-        .replace(/^[_.]+|[_.]+$/g, ""); // ensures _ and . only stay in the middle
+        .replace(/[^a-zA-Z ]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
 
       userName = cleanVal !== "" ? cleanVal : generatedAlias;
       localStorage.setItem('audikite_name', userName);
+      sessionStorage.removeItem('audikite_guest');
       goToStep('step-3');
     }
 
@@ -707,7 +965,47 @@
       window.location.href = "/home";
     }
 
+    // --- GUEST BYPASS & INFO TOGGLE ---
+    function bypassWithoutAccount() {
+      sessionStorage.setItem('audikite_guest', '1');
+      window.location.href = "/home";
+    }
+
+    function toggleGuestInfo() {
+      const box = document.getElementById('guest-info-box');
+      const btn = document.getElementById('guest-info-btn');
+      const isOpen = box.classList.toggle('open');
+      btn.classList.toggle('active', isOpen);
+      btn.setAttribute('aria-expanded', String(isOpen));
+      box.setAttribute('aria-hidden', String(!isOpen));
+    }
+
+    // --- AUTO-FIX EMOJIS INSIDE .shimmer-text (PLAIN, NO GLOW) ---
+    function fixShimmerEmojis() {
+      const emojiRegex = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/gu;
+
+      document.querySelectorAll('.shimmer-text').forEach(el => {
+        if (!emojiRegex.test(el.textContent)) return;
+
+        const parts = el.textContent.split(emojiRegex);
+        el.classList.remove('shimmer-text');
+        el.innerHTML = parts
+          .filter(Boolean)
+          .map(part =>
+            emojiRegex.test(part)
+              ? part
+              : `<span class="shimmer-text">${part}</span>`
+          )
+          .join('');
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", fixShimmerEmojis);
+
   </script>
+
+  <script src="/scrollbar.js" defer></script>
+
 
 </body>
 </html>

@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Audikite - Terms and Conditions</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #070711;
+      --highlight: #00E5FF;
+      --close-red: #c9183c;
+      --text-main: #f7f7ff;
+      --text-muted: rgba(247, 247, 255, 0.45);
+      --glass-border: rgba(247, 247, 255, 0.1);
+      --glass-bg: rgba(247, 247, 255, 0.025);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: clip; /* Keeps sticky search bar working cleanly */
+      min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    /* ------------------------
+       1. BACKGROUND & NOISE
+    ------------------------ */
+    .cosmic-bg {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-dark);
+      z-index: -2;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.25;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    /* ------------------------
+       2. UNIVERSAL SHIMMER LOADER (4s)
+    ------------------------ */
+    #redirect-loader {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-dark);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    #redirect-loader.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .shimmer-text {
+      background: linear-gradient(90deg, var(--text-main) 0%, var(--highlight) 50%, var(--text-main) 100%);
+      background-size: 200% auto;
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: shimmerTextAnim 2.4s linear infinite;
+    }
+
+    .loader-title {
+      font-size: 26px;
+      font-weight: 300;
+      letter-spacing: -0.3px;
+      line-height: 1.45;
+      text-align: center;
+      padding: 0 28px;
+      opacity: 0;
+    }
+
+    #redirect-loader.active .loader-title {
+      animation: loaderFadeCycle 4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @media (min-width: 768px) {
+      .loader-title {
+        font-size: 38px;
+        line-height: 1.4;
+      }
+    }
+
+    @keyframes shimmerTextAnim {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes loaderFadeCycle {
+      0% { opacity: 0; transform: translateY(8px); }
+      22% { opacity: 1; transform: translateY(0); }
+      78% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-6px); }
+    }
+
+    /* ------------------------
+       3. APP SHELL (SOFT PAGE FADE-IN)
+    ------------------------ */
+    #app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: opacity;
+    }
+
+    #app-shell.page-ready {
+      opacity: 1;
+    }
+
+    /* ------------------------
+       4. TOP BAR (BACK LEFT, HOME RIGHT)
+    ------------------------ */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    @media (min-width: 768px) {
+      .top-bar {
+        height: 92px;
+        padding: 0 36px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .top-bar {
+        position: fixed;
+      }
+    }
+
+    .back-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      opacity: 0.6;
+      border-radius: 12px;
+      transition: opacity 0.25s ease, color 0.3s ease, transform 0.2s ease;
+    }
+
+    .back-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .back-btn:hover {
+        color: var(--highlight);
+        opacity: 1;
+      }
+    }
+
+    .universal-home-btn {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      opacity: 0.4;
+      text-decoration: none;
+      border-radius: 12px;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+
+    .universal-home-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .universal-home-btn:hover {
+        opacity: 0.8;
+      }
+    }
+
+    .universal-home-btn:active,
+    .back-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* ------------------------
+       5. DESKTOP RIGHT-SIDE 9-DASH TOPIC RAIL
+    ------------------------ */
+    .topic-rail {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .topic-rail {
+        position: fixed;
+        right: 36px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        z-index: 45;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+
+      .topic-rail.rail-ready {
+        opacity: 1;
+      }
+
+      .rail-dash-btn {
+        position: relative;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 9px 4px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .rail-dash {
+        display: block;
+        width: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(247, 247, 255, 0.26);
+        transition: width 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .rail-dash-btn:hover .rail-dash {
+        width: 26px;
+        background: rgba(247, 247, 255, 0.65);
+      }
+
+      .rail-dash-btn.active .rail-dash {
+        width: 32px;
+        background: var(--highlight);
+        box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+      }
+
+      /* Subtle topic title label on hover */
+      .rail-tooltip {
+        position: absolute;
+        right: 42px;
+        white-space: nowrap;
+        font-family: 'Outfit', sans-serif;
+        font-size: 13px;
+        font-weight: 300;
+        color: rgba(247, 247, 255, 0.85);
+        background: rgba(12, 12, 24, 0.92);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        padding: 5px 10px;
+        opacity: 0;
+        transform: translateX(6px);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      .rail-dash-btn:hover .rail-tooltip {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* ------------------------
+       6. MAIN LEFT-ALIGNED TERMS LAYOUT
+    ------------------------ */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0;
+      padding: 96px 22px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    @media (min-width: 768px) {
+      main {
+        padding: 120px 56px 76px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      main {
+        max-width: 940px;
+        padding: 130px 110px 84px 104px;
+      }
+    }
+
+    .page-header {
+      width: 100%;
+      margin-bottom: 30px;
+    }
+
+    .page-title {
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: -0.7px;
+      line-height: 1.18;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .page-subtitle {
+      font-size: 17.5px;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 660px;
+    }
+
+    .effective-date {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 300;
+      letter-spacing: 0.3px;
+      color: rgba(247, 247, 255, 0.35);
+    }
+
+    @media (min-width: 768px) {
+      .page-header {
+        margin-bottom: 36px;
+      }
+      .page-title {
+        font-size: 54px;
+        margin-bottom: 16px;
+      }
+      .page-subtitle {
+        font-size: 21px;
+      }
+      .effective-date {
+        font-size: 15px;
+      }
+    }
+
+    /* ------------------------
+       7. FLOATING PINNED SEARCH BAR (VS CODE STYLE)
+    ------------------------ */
+    .search-dock {
+      position: relative;
+      z-index: 40;
+      width: 100%;
+      margin-bottom: 34px;
+    }
+
+    .search-dock.is-floating {
+      position: sticky;
+      top: 14px;
+    }
+
+    @media (min-width: 960px) {
+      .search-dock {
+        margin-bottom: 42px;
+      }
+
+      .search-dock.is-floating {
+        top: 22px;
+      }
+    }
+
+    .search-drawer {
+      max-height: 140px;
+      opacity: 1;
+      transform: translateY(0);
+      overflow: hidden;
+      transition:
+        max-height 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+        opacity 0.35s ease,
+        transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .search-drawer.collapsed {
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-20px);
+      pointer-events: none;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .search-input-shell {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: rgba(11, 11, 24, 0.88);
+      border: 1px solid rgba(247, 247, 255, 0.13);
+      border-radius: 16px;
+      padding: 6px 8px 6px 18px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .search-input-shell:focus-within {
+      border-color: rgba(0, 229, 255, 0.5);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(0, 229, 255, 0.08);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      font-size: 16.5px;
+      font-weight: 300;
+      padding: 10px 8px 10px 0;
+    }
+
+    .search-input::placeholder {
+      color: rgba(247, 247, 255, 0.28);
+    }
+
+    @media (min-width: 768px) {
+      .search-input {
+        font-size: 18px;
+        padding: 11px 10px 11px 0;
+      }
+    }
+
+    .match-count {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .match-count.has-hits {
+      color: var(--highlight);
+    }
+
+    .match-count.no-hits {
+      color: rgba(255, 92, 124, 0.85);
+    }
+
+    /* Magnifying Glass Button inside right side of input box */
+    .search-trigger-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--highlight);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .search-trigger-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .search-trigger-btn:disabled {
+      opacity: 0.3;
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .search-trigger-btn:not(:disabled):hover {
+        border-color: rgba(0, 229, 255, 0.65);
+        background: rgba(0, 229, 255, 0.16);
+      }
+    }
+
+    .search-trigger-btn:not(:disabled):active {
+      transform: scale(0.94);
+    }
+
+    /* External Controls: Up/Down Circle Arrows + Red X */
+    .search-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(11, 11, 24, 0.88);
+      border: 1px solid rgba(247, 247, 255, 0.15);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+    }
+
+    .nav-circle-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-circle-btn:disabled {
+      opacity: 0.24;
+      cursor: not-allowed;
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .nav-circle-btn:not(:disabled):hover {
+        border-color: rgba(0, 229, 255, 0.55);
+        color: var(--highlight);
+      }
+    }
+
+    .nav-circle-btn:not(:disabled):active {
+      transform: scale(0.92);
+    }
+
+    /* Red X Close Button — strictly NO hover effects on any device */
+    .search-close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(201, 24, 60, 0.14);
+      border: 1px solid rgba(201, 24, 60, 0.55);
+      color: var(--close-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .search-close-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Subtle reopen trigger shown when search bar is collapsed */
+    .reopen-search-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(11, 11, 24, 0.85);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, max-height 0.35s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .reopen-search-btn.visible {
+      opacity: 0.75;
+      max-height: 44px;
+      padding: 8px 16px;
+      border-width: 1px;
+      pointer-events: auto;
+    }
+
+    .reopen-search-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .reopen-search-btn.visible:hover {
+        opacity: 1;
+        color: var(--highlight);
+        border-color: rgba(0, 229, 255, 0.4);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .search-row {
+        flex-wrap: wrap;
+      }
+      .search-input-shell {
+        flex: 1 1 100%;
+      }
+      .search-controls {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    /* VS Code-Style Search Match Highlights */
+    mark.search-hit {
+      background: rgba(0, 229, 255, 0.2);
+      color: var(--text-main);
+      border-radius: 4px;
+      padding: 1px 3px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    mark.search-hit.active-hit {
+      background: rgba(0, 229, 255, 0.52);
+      color: #ffffff;
+      outline: 1.5px solid var(--highlight);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
+
+    /* ------------------------
+       8. TERMS CONTENT SECTIONS
+    ------------------------ */
+    .policy-intro {
+      width: 100%;
+      font-size: 17px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(247, 247, 255, 0.65);
+      padding-bottom: 28px;
+      margin-bottom: 34px;
+      border-bottom: 1px solid rgba(247, 247, 255, 0.08);
+    }
+
+    .policy-intro strong {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    @media (min-width: 768px) {
+      .policy-intro {
+        font-size: 19px;
+        padding-bottom: 34px;
+        margin-bottom: 42px;
+      }
+    }
+
+    .policy-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    @media (min-width: 768px) {
+      .policy-content {
+        gap: 42px;
+      }
+    }
+
+    .policy-section {
+      width: 100%;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(247, 247, 255, 0.06);
+    }
+
+    .policy-section:last-child {
+      border-bottom: none;
+      padding-bottom: 8px;
+    }
+
+    .topic-heading {
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.25px;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      line-height: 1.35;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .topic-num {
+      color: var(--highlight);
+      font-weight: 400;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      .topic-heading {
+        font-size: 27px;
+        margin-bottom: 18px;
+      }
+    }
+
+    .policy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .policy-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 17px;
+      font-weight: 300;
+      line-height: 1.72;
+      color: rgba(247, 247, 255, 0.76);
+      letter-spacing: 0.15px;
+    }
+
+    .policy-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(0, 229, 255, 0.55);
+    }
+
+    @media (min-width: 768px) {
+      .policy-list {
+        gap: 16px;
+      }
+      .policy-list li {
+        font-size: 19px;
+        padding-left: 24px;
+      }
+      .policy-list li::before {
+        top: 14px;
+      }
+    }
+
+    .policy-list strong {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .inline-link {
+      color: var(--text-main);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(247, 247, 255, 0.35);
+      transition: color 0.25s ease, text-decoration-color 0.25s ease;
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .inline-link:hover {
+        color: var(--highlight);
+        text-decoration-color: var(--highlight);
+      }
+    }
+
+    /* Pre-Footer Missed-Something Nudge */
+    .missed-line-wrap {
+      width: 100%;
+      margin-top: 44px;
+      padding-top: 8px;
+    }
+
+    .missed-link {
+      display: inline-block;
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--text-main);
+      opacity: 0.5;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: rgba(247, 247, 255, 0.45);
+      transition: opacity 0.3s ease, color 0.3s ease, text-decoration-color 0.3s ease;
+    }
+
+    @media (min-width: 768px) {
+      .missed-link {
+        font-size: 17.5px;
+      }
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .missed-link:hover {
+        opacity: 0.9;
+        color: var(--highlight);
+        text-decoration-color: var(--highlight);
+      }
+    }
+
+    /* ------------------------
+       9. FOOTER (SCROLL-UP REVEAL)
+    ------------------------ */
+    .site-footer {
+      width: 100%;
+      padding: 0 20px 48px;
+      opacity: 0;
+      transform: translateY(42px);
+      transition:
+        opacity 0.9s ease,
+        transform 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: opacity, transform;
+    }
+
+    .site-footer.footer-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .site-footer {
+        padding: 0 48px 60px;
+      }
+    }
+
+    .footer-line {
+      width: 100%;
+      max-width: 1120px;
+      height: 1px;
+      margin: 0 auto 38px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(247, 247, 255, 0.22) 10%,
+        rgba(247, 247, 255, 0.22) 90%,
+        transparent 100%
+      );
+    }
+
+    .footer-inner {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+    }
+
+    .footer-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+    }
+
+    @media (min-width: 768px) {
+      .footer-logo {
+        width: 96px;
+        height: 96px;
+      }
+    }
+
+    .footer-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-right {
+        align-items: flex-end;
+        gap: 14px;
+      }
+    }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px 26px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-nav {
+        justify-content: flex-end;
+        gap: 28px;
+      }
+    }
+
+    .footer-link {
+      color: var(--text-main);
+      opacity: 0.6;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 300;
+      letter-spacing: 0.2px;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+
+    @media (min-width: 768px) {
+      .footer-link {
+        font-size: 17px;
+      }
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .footer-link:hover {
+        color: var(--highlight);
+        opacity: 1;
+      }
+    }
+
+    .footer-credits {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--text-muted);
+      letter-spacing: 0.25px;
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .footer-credits {
+        font-size: 14.5px;
+        text-align: right;
+      }
+    }
+
+    /* ------------------------
+       10. SCROLL-TO-TOP ARROW
+    ------------------------ */
+    .scroll-top-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(11, 11, 24, 0.88);
+      border: 1px solid rgba(247, 247, 255, 0.16);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 46;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition:
+        opacity 0.35s ease,
+        transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+        border-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .scroll-top-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .scroll-top-btn.visible {
+      opacity: 0.82;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (min-width: 768px) {
+      .scroll-top-btn {
+        right: 36px;
+        bottom: 32px;
+        width: 46px;
+        height: 46px;
+      }
+
+      .scroll-top-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    @media (min-width: 768px) and (hover: hover) {
+      .scroll-top-btn.visible:hover {
+        opacity: 1;
+        border-color: rgba(0, 229, 255, 0.55);
+        color: var(--highlight);
+        box-shadow: 0 0 22px rgba(0, 229, 255, 0.18);
+      }
+    }
+
+    .scroll-top-btn.visible:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="cosmic-bg"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- UNIVERSAL SHIMMER LOADER -->
+  <div id="redirect-loader" class="active" aria-hidden="false">
+    <p class="loader-title" id="loader-title">
+      <span class="shimmer-text">Opening Terms and Conditions...</span>
+    </p>
+  </div>
+
+  <!-- DESKTOP RIGHT-SIDE 9-DASH TOPIC RAIL -->
+  <nav class="topic-rail" id="topic-rail" aria-label="Terms and Conditions sections">
+    <button type="button" class="rail-dash-btn" data-target="topic-1" aria-label="Jump to 1. Using Audikite & Eligibility">
+      <span class="rail-tooltip">1. Using Audikite & Eligibility</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-2" aria-label="Jump to 2. On-Device Profiles & Progress">
+      <span class="rail-tooltip">2. On-Device Profiles & Progress</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-3" aria-label="Jump to 3. Acceptable Use & Conduct">
+      <span class="rail-tooltip">3. Acceptable Use & Conduct</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-4" aria-label="Jump to 4. Content & Brand Ownership">
+      <span class="rail-tooltip">4. Content & Brand Ownership</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-5" aria-label="Jump to 5. Third-Party Services & Links">
+      <span class="rail-tooltip">5. Third-Party Services & Links</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-6" aria-label="Jump to 6. Evolving Platform & Availability">
+      <span class="rail-tooltip">6. Evolving Platform & Availability</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-7" aria-label="Jump to 7. Educational Purpose & Disclaimer">
+      <span class="rail-tooltip">7. Educational Purpose & Disclaimer</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-8" aria-label="Jump to 8. Limitation of Liability">
+      <span class="rail-tooltip">8. Limitation of Liability</span>
+      <span class="rail-dash"></span>
+    </button>
+    <button type="button" class="rail-dash-btn" data-target="topic-9" aria-label="Jump to 9. Governing Law, Updates & Contact">
+      <span class="rail-tooltip">9. Governing Law, Updates & Contact</span>
+      <span class="rail-dash"></span>
+    </button>
+  </nav>
+
+  <!-- SCROLL-TO-TOP ARROW -->
+  <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 19V5"></path>
+      <path d="M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <!-- MAIN SHELL -->
+  <div id="app-shell">
+    <header class="top-bar">
+      <!-- Left: Modern Back Chevron -->
+      <button type="button" class="back-btn" id="back-btn" aria-label="Go back">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+
+      <!-- Right: Universal Hollow Home Button -->
+      <a href="/home" class="universal-home-btn" id="universal-home-btn" aria-label="Audikite Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path>
+        </svg>
+      </a>
+    </header>
+
+    <main>
+      <div class="page-header">
+        <h1 class="page-title shimmer-text">Audikite Terms and Conditions</h1>
+        <p class="page-subtitle">These terms outline the rules for using Audikite fairly and safely. Read through every section below, or use the search bar to jump straight to any topic or keyword.</p>
+        <p class="effective-date">Effective Date: November 30, 2026</p>
+      </div>
+
+      <!-- FLOATING PINNED SEARCH BAR -->
+      <div class="search-dock" id="search-dock">
+        <div class="search-drawer collapsed" id="search-drawer">
+          <div class="search-row">
+            <div class="search-input-shell">
+              <input
+                type="text"
+                id="policy-search-input"
+                class="search-input"
+                placeholder="Search keywords (e.g. Guest Mode, Ownership, Liability)..."
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Search Terms and Conditions"
+              >
+              <span class="match-count" id="match-count" aria-live="polite"></span>
+              <button type="button" class="search-trigger-btn" id="search-trigger-btn" aria-label="Search in Terms and Conditions" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="M20 20l-3.8-3.8"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="search-controls">
+              <button type="button" class="nav-circle-btn" id="prev-match-btn" aria-label="Previous match" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18 15l-6-6-6 6"></path>
+                </svg>
+              </button>
+              <button type="button" class="nav-circle-btn" id="next-match-btn" aria-label="Next match" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6"></path>
+                </svg>
+              </button>
+              <button type="button" class="search-close-btn" id="search-close-btn" aria-label="Close search bar">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18 6L6 18"></path>
+                  <path d="M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="reopen-search-btn visible" id="reopen-search-btn" aria-label="Open search bar">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.8-3.8"></path>
+          </svg>
+          <span>Search in Terms and Conditions</span>
+        </button>
+      </div>
+
+      <!-- 9 NUMBERED TERMS TOPICS (ACTIVE VOICE, BULLET POINTS) -->
+      <article class="policy-content" id="policy-content">
+
+        <p class="policy-intro">
+          Welcome to Audikite. By visiting or using <strong>audikite.com</strong> and any of its pages or ear-training tools, you agree to these Terms and Conditions, effective November 30, 2026. If you do not agree with any part of the nine sections below, please stop using the platform.
+        </p>
+
+        <section class="policy-section" id="topic-1">
+          <h2 class="topic-heading"><span class="topic-num">1.</span> <span>Using Audikite &amp; Eligibility</span></h2>
+          <ul class="policy-list">
+            <li>Audikite grants you a personal, non-commercial, revocable permission to access the platform and practice ear training and audio knowledge at your own pace.</li>
+            <li>You may train either by setting up a local profile during onboarding or by selecting <strong>Continue without an account</strong> (Guest Mode) without sharing personal details.</li>
+            <li>If you are under 18, please use Audikite with a parent or legal guardian's awareness—especially before submitting any inquiry through our Contact page.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-2">
+          <h2 class="topic-heading"><span class="topic-num">2.</span> <span>On-Device Profiles &amp; Progress</span></h2>
+          <ul class="policy-list">
+            <li>Audikite stores your display name, skill level, start date, and daily consistency streaks locally in your browser rather than on remote user-account servers.</li>
+            <li>Because your browser holds that data directly, clearing site storage, switching devices, using private/incognito browsing, or choosing Guest Mode will reset or skip saving your streak—Audikite cannot recover wiped local progress.</li>
+            <li>For complete details on what lives on your device versus what you share with us directly, review our <a href="/privacy-policy" class="inline-link" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-3">
+          <h2 class="topic-heading"><span class="topic-num">3.</span> <span>Acceptable Use &amp; Respectful Conduct</span></h2>
+          <ul class="policy-list">
+            <li>Use Audikite honestly for learning—do not scrape, automate, reverse-engineer, overload, or attempt to disrupt the website, its audio tools, or its backend services.</li>
+            <li>When messaging us through <a href="/contact-audikite" class="inline-link" target="_blank" rel="noopener noreferrer">Contact Audikite Creator</a>, write politely, avoid spam or abusive content, and provide your real name if you expect a reply.</li>
+            <li>We reserve the right to ignore, filter, or block abusive submissions, automated spam, or any activity that threatens the safety and stability of Audikite.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-4">
+          <h2 class="topic-heading"><span class="topic-num">4.</span> <span>Audikite Content &amp; Brand Ownership</span></h2>
+          <ul class="policy-list">
+            <li>Audikite and its independent creator own the platform's original design, layout, source code, written copy, ear-training structure, brand name, and logo.</li>
+            <li>You may share links to Audikite or discuss your training experience freely, but you may not copy, clone, repackage, redistribute, or sell Audikite's pages, code, or brand assets commercially without prior written permission.</li>
+            <li>If you voluntarily send feedback, bug reports, or feature suggestions, you allow us to use those ideas to improve Audikite without owing compensation or credit.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-5">
+          <h2 class="topic-heading"><span class="topic-num">5.</span> <span>Third-Party Services &amp; External Links</span></h2>
+          <ul class="policy-list">
+            <li>Audikite runs on independent infrastructure providers—including <strong>Vercel</strong> for web hosting, <strong>Supabase</strong> for private contact form delivery, and <strong>Google Fonts</strong> for typography—whose availability can occasionally affect site performance.</li>
+            <li>Direct action buttons such as <strong>Mail</strong> or <strong>WhatsApp</strong> open external applications or websites outside Audikite's control.</li>
+            <li>Those third-party platforms enforce their own separate terms and privacy practices, and Audikite is not responsible for their outages, policies, or actions.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-6">
+          <h2 class="topic-heading"><span class="topic-num">6.</span> <span>Evolving Platform &amp; Availability</span></h2>
+          <ul class="policy-list">
+            <li>Audikite is an actively evolving independent platform—we may add, redesign, pause, or retire ear-training modules, daily goals, visual layouts, or pages at any time without advance notice.</li>
+            <li>We strive to keep Audikite smooth and accessible, but temporary maintenance, browser updates, or hosting interruptions may occur without liability.</li>
+            <li>If we introduce optional accounts or paid features in the future, we will publish clear updated terms before those features apply to you.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-7">
+          <h2 class="topic-heading"><span class="topic-num">7.</span> <span>Educational Purpose &amp; &ldquo;As-Is&rdquo; Disclaimer</span></h2>
+          <ul class="policy-list">
+            <li>Audikite provides ear-training tools strictly for self-paced educational practice and general music learning—not as a certified exam board or guaranteed audition prep program.</li>
+            <li>We offer the platform on an <strong>&ldquo;as-is&rdquo;</strong> and <strong>&ldquo;as-available&rdquo;</strong> basis without express or implied warranties regarding uninterrupted uptime, error-free audio playback across every device, or specific musical outcomes.</li>
+            <li>Protect your hearing while practicing—keep your device and headphone volume at comfortable, safe listening levels during every session.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-8">
+          <h2 class="topic-heading"><span class="topic-num">8.</span> <span>Limitation of Liability</span></h2>
+          <ul class="policy-list">
+            <li>To the maximum extent permitted by applicable law, Audikite and its creator are not liable for any indirect, incidental, special, or consequential losses arising from your use of—or inability to use—the platform, including lost browser streaks, device audio issues, service downtime, or missed exam and performance results.</li>
+            <li>To the maximum extent permitted by applicable law, Audikite's total aggregate liability for any claim connected to these Terms or your use of the platform will not exceed the total amount you have paid to Audikite in the twelve (12) months immediately preceding the claim.</li>
+            <li>Nothing in these Terms limits or excludes any right or liability that applicable law does not allow us to waive.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="topic-9">
+          <h2 class="topic-heading"><span class="topic-num">9.</span> <span>Governing Law, Updates &amp; Contact</span></h2>
+          <ul class="policy-list">
+            <li>The laws of India govern these Terms and Conditions, and any legal dispute connected to Audikite falls under the exclusive jurisdiction of the courts in <strong>Chennai, Tamil Nadu</strong>.</li>
+            <li>When we revise these Terms, we update the Effective Date at the top of this page—continuing to use Audikite after an update means you accept the revised Terms.</li>
+            <li>If you have questions or concerns about these Terms, write to us at <a href="mailto:the.audikite@gmail.com" class="inline-link" target="_blank" rel="noopener noreferrer">the.audikite@gmail.com</a> or reach out via <a href="/contact-audikite" class="inline-link" target="_blank" rel="noopener noreferrer">Contact Audikite Creator</a>.</li>
+          </ul>
+        </section>
+
+      </article>
+
+      <!-- PRE-FOOTER MISSED ANYTHING LINK -->
+      <div class="missed-line-wrap">
+        <a
+          href="/contact-audikite?prefill=Regarding%20Audikite%27s%20Terms%20and%20Conditions%20%E2%80%94%20I%20noticed%20a%20detail%20you%20may%20want%20to%20specify%3A%20"
+          class="missed-link"
+          id="missed-contact-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Missed anything we should specify? Tell us (Contact Audikite)</a>
+      </div>
+    </main>
+
+    <!-- SCROLL-REVEAL FOOTER -->
+    <footer class="site-footer" aria-label="Audikite footer">
+      <div class="footer-line"></div>
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <img src="/logo.png" alt="Audikite Logo">
+        </div>
+
+        <div class="footer-right">
+          <nav class="footer-nav" aria-label="Footer navigation">
+            <a href="/home" class="footer-link" id="footer-home-btn">Home</a>
+            <a href="/privacy-policy" class="footer-link" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+            <a href="/contact-audikite" class="footer-link" target="_blank" rel="noopener noreferrer">Contact Creator</a>
+          </nav>
+          <p class="footer-credits">Audikite &middot; Independently crafted with passion for music excellence.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const appShell = document.getElementById("app-shell");
+    const redirectLoader = document.getElementById("redirect-loader");
+    const loaderTitle = document.getElementById("loader-title");
+    const topicRail = document.getElementById("topic-rail");
+    let isNavigating = false;
+
+    function revealPageContent() {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          appShell.classList.add("page-ready");
+          if (topicRail) topicRail.classList.add("rail-ready");
+        });
+      });
+    }
+
+    function triggerLoader(text, onDone) {
+      if (isNavigating) return;
+      isNavigating = true;
+
+      loaderTitle.innerHTML = `<span class="shimmer-text">${text}</span>`;
+      loaderTitle.style.animation = "none";
+      void loaderTitle.offsetWidth;
+      loaderTitle.style.animation = "";
+
+      redirectLoader.classList.add("active");
+      redirectLoader.setAttribute("aria-hidden", "false");
+      setTimeout(onDone, 4000);
+    }
+
+    // --- 1. OPENING SHIMMER LOADER (EVERY OPEN / NEW TAB / REFRESH) ---
+    (function handleOpenLoader() {
+      const wasSkipped = sessionStorage.getItem("audikite_skip_reload_loader") === "1";
+      sessionStorage.removeItem("audikite_skip_reload_loader");
+
+      if (wasSkipped) {
+        redirectLoader.style.transition = "none";
+        redirectLoader.classList.remove("active");
+        redirectLoader.setAttribute("aria-hidden", "true");
+        requestAnimationFrame(() => {
+          redirectLoader.style.transition = "";
+          revealPageContent();
+        });
+        return;
+      }
+
+      setTimeout(() => {
+        redirectLoader.classList.remove("active");
+        redirectLoader.setAttribute("aria-hidden", "true");
+        revealPageContent();
+      }, 3600);
+    })();
+
+    // --- FIX BROWSER BACK/FORWARD CACHE (SOFT FADE-IN ON BACK) ---
+    window.addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      isNavigating = false;
+
+      // Instantly clear the frozen redirect loader
+      redirectLoader.style.transition = "none";
+      redirectLoader.classList.remove("active");
+      redirectLoader.setAttribute("aria-hidden", "true");
+
+      // Reset shell (and desktop rail if present) to opacity 0 for 1 frame
+      appShell.style.transition = "none";
+      appShell.classList.remove("page-ready");
+      const rail = document.getElementById("topic-rail");
+      if (rail) {
+        rail.style.transition = "none";
+        rail.classList.remove("rail-ready");
+      }
+
+      void appShell.offsetWidth;
+
+      // Restore transitions and replay the 1s soft fade-in
+      requestAnimationFrame(() => {
+        redirectLoader.style.transition = "";
+        appShell.style.transition = "";
+        if (rail) rail.style.transition = "";
+        revealPageContent();
+      });
+    });
+
+    // --- 2. NAVIGATION BUTTONS & REFRESH KEYS ---
+    document.getElementById("universal-home-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      triggerLoader("Redirecting to Home...", () => {
+        window.location.href = "/home";
+      });
+    });
+
+    document.getElementById("footer-home-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      triggerLoader("Redirecting to Home...", () => {
+        window.location.href = "/home";
+      });
+    });
+
+    document.getElementById("back-btn").addEventListener("click", () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        triggerLoader("Redirecting to Home...", () => {
+          window.location.href = "/home";
+        });
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const isRefreshKey =
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r") ||
+        e.key === "F5";
+
+      if (isRefreshKey) {
+        e.preventDefault();
+        sessionStorage.setItem("audikite_skip_reload_loader", "1");
+        triggerLoader("Refreshing...", () => {
+          window.location.reload();
+        });
+      }
+    });
+
+    // --- 3. VS CODE-STYLE SEARCH ENGINE ---
+    const searchDock = document.getElementById("search-dock");
+    const searchDrawer = document.getElementById("search-drawer");
+    const searchInput = document.getElementById("policy-search-input");
+    const searchTriggerBtn = document.getElementById("search-trigger-btn");
+    const prevMatchBtn = document.getElementById("prev-match-btn");
+    const nextMatchBtn = document.getElementById("next-match-btn");
+    const searchCloseBtn = document.getElementById("search-close-btn");
+    const reopenSearchBtn = document.getElementById("reopen-search-btn");
+    const matchCountEl = document.getElementById("match-count");
+    const policyContent = document.getElementById("policy-content");
+
+    let searchDebounceTimer = null;
+    let searchHits = [];
+    let activeHitIndex = -1;
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function clearHighlights() {
+      const marks = policyContent.querySelectorAll("mark.search-hit");
+      marks.forEach((mark) => {
+        const parent = mark.parentNode;
+        if (!parent) return;
+        parent.replaceChild(document.createTextNode(mark.textContent), mark);
+        parent.normalize();
+      });
+      searchHits = [];
+      activeHitIndex = -1;
+      prevMatchBtn.disabled = true;
+      nextMatchBtn.disabled = true;
+      matchCountEl.textContent = "";
+      matchCountEl.className = "match-count";
+    }
+
+    function syncSearchFloat() {
+      const isOpen = !searchDrawer.classList.contains("collapsed");
+      const hasMinChars = searchInput.value.trim().length >= 3;
+      searchDock.classList.toggle("is-floating", isOpen && hasMinChars);
+    }
+
+    function scrollToMatch(index) {
+      if (!searchHits.length) return;
+
+      searchHits.forEach((hit) => hit.classList.remove("active-hit"));
+      activeHitIndex = (index + searchHits.length) % searchHits.length;
+
+      const targetMark = searchHits[activeHitIndex];
+      targetMark.classList.add("active-hit");
+
+      matchCountEl.textContent = `${activeHitIndex + 1}/${searchHits.length}`;
+      matchCountEl.className = "match-count has-hits";
+
+      // Smooth scroll with breathing room below the floating search bar
+      const stickyTop = window.innerWidth >= 960 ? 22 : 14;
+      const pinnedBottom = stickyTop + searchDock.offsetHeight;
+      const markRect = targetMark.getBoundingClientRect();
+      const targetY = markRect.top + window.scrollY - pinnedBottom - 32;
+
+      window.scrollTo({
+        top: Math.max(0, targetY),
+        behavior: "smooth"
+      });
+    }
+
+    function runSearch() {
+      clearTimeout(searchDebounceTimer);
+      const query = searchInput.value.trim();
+
+      clearHighlights();
+
+      if (query.length < 3) return;
+
+      const regex = new RegExp(escapeRegExp(query), "gi");
+      const walker = document.createTreeWalker(policyContent, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textNodes = [];
+      let currentNode;
+      while ((currentNode = walker.nextNode())) {
+        textNodes.push(currentNode);
+      }
+
+      textNodes.forEach((node) => {
+        const text = node.nodeValue;
+        regex.lastIndex = 0;
+        if (!regex.test(text)) return;
+
+        regex.lastIndex = 0;
+        const fragment = document.createDocumentFragment();
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(text)) !== null) {
+          if (match.index > lastIndex) {
+            fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+          }
+          const mark = document.createElement("mark");
+          mark.className = "search-hit";
+          mark.textContent = match[0];
+          fragment.appendChild(mark);
+          searchHits.push(mark);
+          lastIndex = regex.lastIndex;
+        }
+
+        if (lastIndex < text.length) {
+          fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+
+        node.parentNode.replaceChild(fragment, node);
+      });
+
+      if (searchHits.length > 0) {
+        prevMatchBtn.disabled = false;
+        nextMatchBtn.disabled = false;
+        scrollToMatch(0);
+      } else {
+        matchCountEl.textContent = "0 results";
+        matchCountEl.className = "match-count no-hits";
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const len = searchInput.value.trim().length;
+      searchTriggerBtn.disabled = len < 3;
+      syncSearchFloat();
+      clearTimeout(searchDebounceTimer);
+
+      if (len < 3) {
+        clearHighlights();
+        return;
+      }
+
+      // Show results automatically 3 seconds after user stops typing
+      searchDebounceTimer = setTimeout(() => {
+        runSearch();
+      }, 3000);
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && searchInput.value.trim().length >= 3) {
+        e.preventDefault();
+        if (searchHits.length > 0 && searchInput.dataset.lastQuery === searchInput.value.trim().toLowerCase()) {
+          scrollToMatch(activeHitIndex + 1);
+        } else {
+          searchInput.dataset.lastQuery = searchInput.value.trim().toLowerCase();
+          runSearch();
+        }
+      }
+    });
+
+    searchTriggerBtn.addEventListener("click", () => {
+      if (searchInput.value.trim().length < 3) return;
+      searchInput.dataset.lastQuery = searchInput.value.trim().toLowerCase();
+      runSearch();
+    });
+
+    nextMatchBtn.addEventListener("click", () => {
+      if (searchHits.length > 0) scrollToMatch(activeHitIndex + 1);
+    });
+
+    prevMatchBtn.addEventListener("click", () => {
+      if (searchHits.length > 0) scrollToMatch(activeHitIndex - 1);
+    });
+
+    // Red X button: pull search bar up like a drawer, stop floating, clear highlights & text
+    searchCloseBtn.addEventListener("click", () => {
+      clearTimeout(searchDebounceTimer);
+      clearHighlights();
+      searchInput.value = "";
+      searchInput.dataset.lastQuery = "";
+      searchTriggerBtn.disabled = true;
+      searchDrawer.classList.add("collapsed");
+      reopenSearchBtn.classList.add("visible");
+      syncSearchFloat();
+    });
+
+    reopenSearchBtn.addEventListener("click", () => {
+      reopenSearchBtn.classList.remove("visible");
+      searchDrawer.classList.remove("collapsed");
+      syncSearchFloat();
+      setTimeout(() => searchInput.focus(), 250);
+    });
+
+    // --- 4. DESKTOP 9-DASH QUICK JUMP (INSTANT DROP) & ACTIVE TOPIC TRACKER ---
+    const railButtons = Array.from(document.querySelectorAll(".rail-dash-btn"));
+    const policySections = Array.from(document.querySelectorAll(".policy-section"));
+    let lockRailSpy = false;
+    let railLockTimer = null;
+
+    function setActiveRailTopic(topicId) {
+      railButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-target") === topicId);
+      });
+    }
+
+    railButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        const section = document.getElementById(targetId);
+        if (!section) return;
+
+        setActiveRailTopic(targetId);
+        lockRailSpy = true;
+        clearTimeout(railLockTimer);
+        railLockTimer = setTimeout(() => { lockRailSpy = false; }, 220);
+
+        const dockOffset = searchDock.classList.contains("is-floating")
+          ? searchDock.getBoundingClientRect().height + 44
+          : 44;
+
+        const targetY = section.getBoundingClientRect().top + window.scrollY - dockOffset;
+
+        // Instant drop — no scrolling-past animation
+        window.scrollTo({
+          top: Math.max(0, targetY),
+          behavior: "instant"
+        });
+      });
+    });
+
+    function updateActiveRailOnScroll() {
+      if (lockRailSpy || window.innerWidth < 960) return;
+
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (nearBottom && policySections.length) {
+        setActiveRailTopic(policySections[policySections.length - 1].id);
+        return;
+      }
+
+      const middleLine = window.innerHeight * 0.5;
+      let activeId = null;
+
+      for (const section of policySections) {
+        if (section.getBoundingClientRect().top <= middleLine) {
+          activeId = section.id;
+        }
+      }
+
+      setActiveRailTopic(activeId);
+    }
+
+    window.addEventListener("scroll", updateActiveRailOnScroll, { passive: true });
+    window.addEventListener("resize", updateActiveRailOnScroll);
+
+    // --- 5. FOOTER SCROLL-UP REVEAL ---
+    const siteFooter = document.querySelector(".site-footer");
+    if (siteFooter) {
+      function checkFooterReveal() {
+        if (!appShell.classList.contains("page-ready")) return;
+        const rect = siteFooter.getBoundingClientRect();
+        const scrolledEnough = window.scrollY > 30 || document.documentElement.scrollHeight <= window.innerHeight + 20;
+        if (scrolledEnough && rect.top <= window.innerHeight - 60) {
+          siteFooter.classList.add("footer-visible");
+          window.removeEventListener("scroll", checkFooterReveal);
+          window.removeEventListener("resize", checkFooterReveal);
+        }
+      }
+
+      window.addEventListener("scroll", checkFooterReveal, { passive: true });
+      window.addEventListener("resize", checkFooterReveal);
+      setTimeout(checkFooterReveal, 3800);
+    }
+
+    // --- 6. SCROLL-TO-TOP ARROW ---
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+    if (scrollTopBtn) {
+      function updateScrollTopBtn() {
+        const shouldShow = appShell.classList.contains("page-ready") && window.scrollY > 280;
+        scrollTopBtn.classList.toggle("visible", shouldShow);
+      }
+
+      scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
+      });
+
+      window.addEventListener("scroll", updateScrollTopBtn, { passive: true });
+      window.addEventListener("resize", updateScrollTopBtn);
+      window.addEventListener("pageshow", () => setTimeout(updateScrollTopBtn, 100));
+      setTimeout(updateScrollTopBtn, 3800);
+    }
+  </script>
+<script src="/scrollbar.js" defer></script>
+</body>
+</html>

@@ -6,16 +6,19 @@
   <title>Audikite - Home</title>
   <link rel="icon" type="image/png" href="/logo.png">
 
- <!-- ACCESS GUARD: Block direct /home entry if no account cache exists -->
+ <!-- ADD PAGE BLOCKER HERE -->
   <script>
-    if (!localStorage.getItem("audikite_name")) {
+    if (!localStorage.getItem("audikite_name") && sessionStorage.getItem("audikite_guest") !== "1") {
       window.location.replace("/");
     }
-  </script> 
+  </script>
+
+
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Momo+Signature&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -41,6 +44,15 @@
       font-family: 'Outfit', sans-serif;
       overflow-x: hidden;
       min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
     }
 
     /* ------------------------
@@ -78,7 +90,7 @@
       gap: 14px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.8s ease;
     }
 
     #redirect-loader.active {
@@ -101,6 +113,13 @@
       letter-spacing: -0.3px;
       text-align: center;
       padding: 0 24px;
+      opacity: 0;
+    }
+
+    #redirect-loader.active .loader-title {
+      animation:
+        shimmerTextAnim 2.4s linear infinite,
+        loaderFadeCycle 4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
     }
 
     @media (min-width: 768px) {
@@ -113,6 +132,13 @@
       to { background-position: 200% center; }
     }
 
+    @keyframes loaderFadeCycle {
+      0% { opacity: 0; transform: translateY(8px); }
+      22% { opacity: 1; transform: translateY(0); }
+      78% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-6px); }
+    }
+
     /* ------------------------
        3. APP SHELL (BLURS WHEN MENU OPENS)
     ------------------------ */
@@ -120,8 +146,16 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      transition: filter 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-      will-change: filter;
+      opacity: 0;
+      filter: blur(0px);
+      transition:
+        opacity 1s cubic-bezier(0.25, 1, 0.5, 1),
+        filter 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: filter, opacity;
+    }
+
+    #app-shell.page-ready {
+      opacity: 1;
     }
 
     body.menu-open #app-shell {
@@ -239,8 +273,8 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 280px;
-      max-width: 82vw;
+      width: 340px;
+      max-width: 86vw;
       background: rgba(12, 12, 24, 0.92);
       border-right: 1px solid var(--glass-border);
       backdrop-filter: blur(20px);
@@ -282,10 +316,93 @@
       color: var(--text-main);
     }
 
+    .side-nav {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(247, 247, 255, 0.03);
+      border: 1px solid rgba(247, 247, 255, 0.07);
+      color: var(--text-main);
+      opacity: 0.6;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 300;
+      letter-spacing: 0.2px;
+      transition: opacity 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+    }
+
+    .side-link:hover {
+      opacity: 0.95;
+      background: rgba(247, 247, 255, 0.06);
+      border-color: rgba(0, 229, 255, 0.25);
+    }
+
+    .side-link:active {
+      transform: scale(0.98);
+    }
+
+    /* Borderless silent style for legal & contact links */
+    /* Borderless silent style for legal & contact links */
+    .side-link.silent {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 10px 4px;
+      opacity: 0.6;
+      color: var(--text-main);
+      transition: color 0.3s ease, opacity 0.3s ease, transform 0.2s ease;
+    }
+
+    .side-link.silent:hover {
+      background: transparent;
+      border: none;
+    }
+
+    /* Desktop: cyan text on hover only */
+    @media (min-width: 768px) and (hover: hover) {
+      .side-link.silent:hover {
+        color: var(--highlight);
+        opacity: 1;
+      }
+    }
+
+    /* Mobile: one-time synced shimmer across all 3 when side panel opens */
+    @media (max-width: 767px) {
+      body.menu-open .side-link.silent {
+        background: linear-gradient(
+          90deg,
+          var(--text-main) 0%,
+          var(--text-main) 38%,
+          var(--highlight) 50%,
+          var(--text-main) 62%,
+          var(--text-main) 100%
+        );
+        background-size: 260% auto;
+        background-position: 100% center;
+        color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: silentMobileShimmer 1.8s linear 0.35s 1 both;
+      }
+    }
+
+    @keyframes silentMobileShimmer {
+      0% { background-position: 100% center; }
+      100% { background-position: 0% center; }
+    }
+
     /* ------------------------
        6. MAIN CONTENT & WEEKLY STATS
     ------------------------ */
-    main {
+   main {
       flex: 1;
       width: 100%;
       max-width: 760px;
@@ -293,6 +410,12 @@
       padding: 104px 20px 60px;
       display: flex;
       flex-direction: column;
+      transform: translateY(10px);
+      transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    #app-shell.page-ready main {
+      transform: translateY(0);
     }
 
     @media (min-width: 768px) {
@@ -325,11 +448,12 @@
       color: var(--text-main);
     }
 
-    .daily-status-msg {
-      font-size: 14px;
-      font-weight: 300;
+   .daily-status-msg {
+      font-family: 'Momo Signature', cursive;
+      font-size: 18px;
+      font-weight: 400;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.5;
     }
 
     @media (min-width: 768px) {
@@ -337,7 +461,7 @@
         font-size: 26px;
       }
       .daily-status-msg {
-        font-size: 15px;
+        font-size: 20px;
         text-align: right;
       }
     }
@@ -365,12 +489,24 @@
     .week-scroll-wrapper {
       position: relative;
       width: 100%;
+      mask-image: linear-gradient(90deg, black 0%, black 70%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, black 0%, black 70%, transparent 100%);
+      transition: mask-image 0.3s ease;
     }
 
-    /* Mobile: Scrollable row showing 3 full days + 4th day halfway */
+    .week-scroll-wrapper.at-end {
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+
+    /* Mobile: Scrollable row showing 3 full days + 4th day halfway, locked vertically */
     .week-row {
       display: flex;
+      align-items: center;
       overflow-x: auto;
+      overflow-y: hidden;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -390,25 +526,18 @@
       gap: 12px;
     }
 
-    /* Mobile-only right-edge vignette + soft blur over the 4th day */
+    /* Soft, borderless edge blur over the 4th day (no squared box) */
     .scroll-fade-right {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 64px;
+      inset: 0 0 0 auto;
+      width: 84px;
       pointer-events: none;
       z-index: 5;
-      background: linear-gradient(
-        90deg,
-        rgba(7, 7, 17, 0) 0%,
-        rgba(7, 7, 17, 0.55) 55%,
-        rgba(7, 7, 17, 0.92) 100%
-      );
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
-      mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
+      background: transparent;
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 55%, black 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 55%, black 100%);
       transition: opacity 0.3s ease;
     }
 
@@ -418,11 +547,17 @@
 
     /* Desktop: Static 7-column grid, no scroll or vignette */
     @media (min-width: 768px) {
+      .week-scroll-wrapper {
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+
       .week-row {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
         gap: 18px;
-        overflow-x: visible;
+        overflow: visible;
+        touch-action: auto;
         padding: 0;
       }
 
@@ -455,7 +590,6 @@
       }
     }
 
-    /* Hollow Circle with Bottom-to-Top Fill */
     .progress-circle {
       position: relative;
       width: 44px;
@@ -464,7 +598,10 @@
       border: 1.5px solid rgba(247, 247, 255, 0.22);
       background: transparent;
       overflow: hidden;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
     }
 
     @media (min-width: 768px) {
@@ -476,12 +613,12 @@
     }
 
     .day-col.is-today .progress-circle {
-      border-color: rgba(0, 229, 255, 0.55);
+      border-color: #c9183c;
     }
 
     .day-col.is-complete .progress-circle {
-      border-color: var(--highlight);
-      box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+      border-color: #18c980;
+      box-shadow: 0 0 18px rgba(24, 201, 128, 0.28);
     }
 
     .circle-fill {
@@ -490,14 +627,35 @@
       right: 0;
       bottom: 0;
       height: 0%;
-      background: linear-gradient(180deg, var(--highlight) 0%, rgba(0, 229, 255, 0.72) 100%);
-      transition: height 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+      background-color: #c9183c;
+      transition: height 0.7s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.5s ease;
     }
 
-    /* Empty workspace below week row (reserved for future sections) */
-    .workspace-empty {
-      flex: 1;
+    .circle-tick {
+      position: relative;
+      z-index: 2;
+      width: 20px;
+      height: 20px;
+      stroke: #070711;
+      fill: none;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
+
+    @media (min-width: 768px) {
+      .circle-tick {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    /* Guest Bypass Mode: hide greeting, messages & weekly day row */
+    body.guest-mode .stats-header,
+    body.guest-mode .week-card {
+      display: none;
+    }
+
   </style>
 </head>
 
@@ -517,7 +675,11 @@
     <div class="side-panel-header">
       <button class="close-panel-btn" id="close-panel-btn" aria-label="Close menu">&times;</button>
     </div>
-    <!-- Empty side panel for now -->
+    <nav class="side-nav" aria-label="Audikite links">
+      <a href="/terms-and-conditions" class="side-link silent">Terms and Conditions</a>
+      <a href="/privacy-policy" class="side-link silent">Privacy Policy</a>
+      <a href="/contact-audikite" class="side-link silent">Contact Audikite Creator</a>
+    </nav>
   </aside>
 
   <!-- MAIN HOME SHELL (Blurs when side panel is open) -->
@@ -651,11 +813,27 @@
     // --- RENDER WEEKLY CONSISTENCY ROW ---
     function renderWeeklyStats() {
       const userName = localStorage.getItem("audikite_name");
-      if (!userName) {
+      const isGuest = !userName && sessionStorage.getItem("audikite_guest") === "1";
+
+      // Accountless bypass: hide day row + messages and don't create any localStorage data
+      if (isGuest) {
+        document.body.classList.add("guest-mode");
+        return;
+      }
+      // --- ADD PAGE BLOCKER HERE --- //
+      document.body.classList.remove("guest-mode");
+      if (!userName && !isGuest) {
         window.location.replace("/");
         return;
       }
+
       document.getElementById("user-greeting").textContent = userName;
+      
+
+
+      if (userName) {
+        document.getElementById("user-greeting").textContent = userName;
+      }      
 
       const today = getTodayMidnight();
       const todayKey = formatLocalDateKey(today);
@@ -675,6 +853,28 @@
       const weekRow = document.getElementById("week-row");
       weekRow.innerHTML = "";
 
+      function lerpRgb(c1, c2, t) {
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      // 0-25%: #c9183c (Red) -> 55%: Orange -> 80%: Yellow -> 100%: #18c980 (Green)
+      function getProgressColor(percent) {
+        if (percent <= 25) return "#c9183c";
+        if (percent >= 100) return "#18c980";
+
+        const red = [201, 24, 60];
+        const orange = [249, 115, 22];
+        const yellow = [250, 204, 21];
+        const green = [24, 201, 128];
+
+        if (percent <= 55) return lerpRgb(red, orange, (percent - 25) / 30);
+        if (percent <= 80) return lerpRgb(orange, yellow, (percent - 55) / 25);
+        return lerpRgb(yellow, green, (percent - 80) / 20);
+      }
+
       for (let i = 0; i < 7; i++) {
         const dayDate = new Date(weekStart);
         dayDate.setDate(weekStart.getDate() + i);
@@ -683,16 +883,25 @@
         const dayLabel = DAY_NAMES[dayDate.getDay()];
         const count = Number(progressMap[dateKey] || 0);
         const percent = Math.min(100, (count / DAILY_GOAL) * 100);
+        const fillColor = getProgressColor(percent);
+        const isToday = dateKey === todayKey;
+        const isComplete = percent >= 100;
 
         const col = document.createElement("div");
         col.className = "day-col";
-        if (dateKey === todayKey) col.classList.add("is-today");
-        if (percent >= 100) col.classList.add("is-complete");
+        if (isToday) col.classList.add("is-today");
+        if (isComplete) col.classList.add("is-complete");
+
+        const borderStyle = (isToday || percent > 0) ? `border-color: ${fillColor};` : "";
+        const tickSvg = isComplete
+          ? `<svg class="circle-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"></path></svg>`
+          : "";
 
         col.innerHTML = `
           <span class="day-label">${dayLabel}</span>
-          <div class="progress-circle" title="${dayLabel} (${dateKey}): ${count}/${DAILY_GOAL}">
-            <div class="circle-fill" style="height: ${percent}%;"></div>
+          <div class="progress-circle" style="${borderStyle}" title="${dayLabel} (${dateKey}): ${count}/${DAILY_GOAL}">
+            <div class="circle-fill" style="height: ${percent}%; background-color: ${fillColor};"></div>
+            ${tickSvg}
           </div>
         `;
 
@@ -706,17 +915,21 @@
     const weekRowEl = document.getElementById("week-row");
     const scrollFadeRight = document.getElementById("scroll-fade-right");
 
+    const weekScrollWrapper = document.querySelector(".week-scroll-wrapper");
+
     function updateScrollFade() {
       if (!weekRowEl || !scrollFadeRight) return;
       const atEnd = weekRowEl.scrollLeft + weekRowEl.clientWidth >= weekRowEl.scrollWidth - 4;
       scrollFadeRight.classList.toggle("hidden", atEnd);
+      if (weekScrollWrapper) weekScrollWrapper.classList.toggle("at-end", atEnd);
     }
 
     weekRowEl.addEventListener("scroll", updateScrollFade, { passive: true });
     window.addEventListener("resize", updateScrollFade);
 
     // Global helper any future training page can call to log completed questions
-    window.audikiteAddQuestions = function (count = 1) {
+   window.audikiteAddQuestions = function (count = 1) {
+      if (!localStorage.getItem("audikite_name")) return; // Guest mode: skip saving
       const todayKey = formatLocalDateKey(getTodayMidnight());
       const progressMap = getDailyProgressMap();
       progressMap[todayKey] = Number(progressMap[todayKey] || 0) + count;
@@ -724,18 +937,76 @@
       renderWeeklyStats();
     };
 
-    // --- UNIVERSAL HOME BUTTON SHIMMER REDIRECT ---
+    // --- UNIVERSAL HOME BUTTON & REFRESH SHIMMER LOADER (MIN 2s) ---
     const homeBtn = document.getElementById("universal-home-btn");
     const redirectLoader = document.getElementById("redirect-loader");
+    let isNavigating = false;
 
-    homeBtn.addEventListener("click", (e) => {
-      e.preventDefault();
+    function triggerLoader(onDone) {
+      if (isNavigating) return;
+      isNavigating = true;
       redirectLoader.classList.add("active");
       redirectLoader.setAttribute("aria-hidden", "false");
-      setTimeout(() => {
+      setTimeout(onDone, 4000);
+    }
+
+    // 1. Home button click -> 2s shimmering loader -> /home
+    homeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      triggerLoader(() => {
         window.location.href = "/home";
-      }, 900);
+      });
     });
+
+    // 2. Ctrl+R / Cmd+R / F5 -> 2s shimmering loader -> reload
+    document.addEventListener("keydown", (e) => {
+      const isRefreshKey =
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r") ||
+        e.key === "F5";
+
+      if (isRefreshKey) {
+        e.preventDefault();
+        sessionStorage.setItem("audikite_skip_reload_loader", "1");
+        triggerLoader(() => {
+          window.location.reload();
+        });
+      }
+    });
+
+    // 3. Browser toolbar Refresh button + Universal Soft Page Fade-In
+    const appShell = document.getElementById("app-shell");
+
+    function revealPageContent() {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          appShell.classList.add("page-ready");
+        });
+      });
+    }
+
+    (function handleBrowserRefreshLoader() {
+      const navEntry = performance.getEntriesByType("navigation")[0];
+      const wasSkipped = sessionStorage.getItem("audikite_skip_reload_loader") === "1";
+      sessionStorage.removeItem("audikite_skip_reload_loader");
+
+      if (navEntry && navEntry.type === "reload" && !wasSkipped) {
+        redirectLoader.style.transition = "none";
+        redirectLoader.classList.add("active");
+        redirectLoader.setAttribute("aria-hidden", "false");
+
+        requestAnimationFrame(() => {
+          redirectLoader.style.transition = "";
+        });
+
+        setTimeout(() => {
+          redirectLoader.classList.remove("active");
+          redirectLoader.setAttribute("aria-hidden", "true");
+          revealPageContent();
+        }, 3600);
+      } else {
+        revealPageContent();
+      }
+    })();
 
     // --- SIDE PANEL TOGGLE (BLUR / UNBLUR) ---
     const menuBtn = document.getElementById("menu-btn");
@@ -763,6 +1034,8 @@
     // Init
     renderWeeklyStats();
   </script>
+
+  <script src="/scrollbar.js" defer></script>
 
 </body>
 </html>
